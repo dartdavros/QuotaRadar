@@ -41,6 +41,20 @@ class ResetSignalTests(SimpleTestCase):
             username="ClaudeDevs", provider="anthropic",
         )))
 
+    def test_google_antigravity_reset_announcements_need_review(self):
+        self.assertTrue(needs_reset_review(self.post(
+            "Resetting Gemini quotas for everyone on Antigravity because we're upgrading models across tiers!",
+            username="_mohansolo", provider="google",
+        )))
+        self.assertTrue(needs_reset_review(self.post(
+            "We reset usage limits for all Antigravity users.",
+            username="antigravity", provider="google",
+        )))
+        self.assertFalse(needs_reset_review(self.post(
+            "Resetting Gemini quotas for everyone on Antigravity.",
+            username="some_other", provider="google",
+        )))
+
     def test_reset_alone_and_non_quota_cases_do_not_trigger_review(self):
         for text in (
             "Reset",

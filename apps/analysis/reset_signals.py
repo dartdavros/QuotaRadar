@@ -9,13 +9,14 @@ CODEX_RESET_AUTHOR_ID = "1953337039510003712"
 _TRUSTED_SOURCES = {
     SourceProvider.OPENAI: {"openaidevs", "thsottiaux", "sama"},
     SourceProvider.ANTHROPIC: {"claudedevs"},
+    SourceProvider.GOOGLE: {"_mohansolo", "antigravity"},
 }
 _RESET = re.compile(r"\breset(?:s|ting)?\b", re.IGNORECASE)
 _MASS = re.compile(
     r"\b(?:global|all|everyone|everybody|users|plans|plus|pro|business|enterprise|edu)\b",
     re.IGNORECASE,
 )
-_QUOTA = re.compile(r"\b(?:limits?|quota|usage|tokens?|credits?)\b", re.IGNORECASE)
+_QUOTA = re.compile(r"\b(?:limits?|quotas?|usage|tokens?|credits?)\b", re.IGNORECASE)
 _EXCLUDED = re.compile(
     r"\b(?:git|api|rpm|rpd|tpm|infrastructure|password|factory|settings)\b"
     r"|\bHTTP\s*429\b|\bhard[ -]?reset\b"

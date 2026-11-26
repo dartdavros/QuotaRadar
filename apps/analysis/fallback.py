@@ -22,6 +22,7 @@ RESET_PATTERN = re.compile(r"\breset(s|ting)?\b", re.IGNORECASE)
 _AGENT_NAMES = {
     SourceProvider.OPENAI: "Codex",
     SourceProvider.ANTHROPIC: "Claude Code",
+    SourceProvider.GOOGLE: "Antigravity",
 }
 
 

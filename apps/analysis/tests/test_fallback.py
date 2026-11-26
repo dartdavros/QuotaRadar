@@ -49,6 +49,7 @@ class ResetDetectionTests(TestCase):
     def test_agent_names_follow_the_provider(self) -> None:
         self.assertEqual(agent_name(SourceProvider.OPENAI), "Codex")
         self.assertEqual(agent_name(SourceProvider.ANTHROPIC), "Claude Code")
+        self.assertEqual(agent_name(SourceProvider.GOOGLE), "Antigravity")
         self.assertIsNone(agent_name(SourceProvider.CURSOR))
 
     def test_title_names_the_agent(self) -> None:
@@ -119,6 +120,20 @@ class DeliverWithoutLlmTests(TestCase):
             format_delivery_message(analysis),
             f"Claude Code: возможный сброс лимитов\n{post.source_url}",
         )
+
+    def test_google_reset_post_uses_antigravity_title(self) -> None:
+        post = self._make_fresh_post(
+            "9108",
+            "Resetting Gemini quotas for everyone on Antigravity.",
+            provider=SourceProvider.GOOGLE,
+        )
+
+        self._deliver(post)
+
+        analysis = Analysis.objects.get(source_post=post)
+        self.assertEqual(analysis.provider, SourceProvider.GOOGLE)
+        self.assertEqual(analysis.product, "antigravity")
+        self.assertEqual(analysis.title_ru, "Antigravity: возможный сброс лимитов")
 
     def test_available_llm_produces_no_fallback(self) -> None:
         post = self._make_fresh_post("9103", "We reset Codex limits for everyone.")

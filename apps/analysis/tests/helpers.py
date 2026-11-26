@@ -21,7 +21,12 @@ def make_source_post(
     normalized_text: str = "Weekly Codex limits are 50% higher.",
     published_at: datetime | None = None,
 ) -> SourcePost:
-    username = "OpenAIDevs" if provider == SourceProvider.OPENAI else "ClaudeDevs"
+    usernames = {
+        SourceProvider.OPENAI: "OpenAIDevs",
+        SourceProvider.ANTHROPIC: "ClaudeDevs",
+        SourceProvider.GOOGLE: "_mohansolo",
+    }
+    username = usernames[provider]
     source = Source.objects.get(username=username)
     return SourcePost.objects.create(
         source=source,

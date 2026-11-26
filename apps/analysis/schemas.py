@@ -13,8 +13,8 @@ from pydantic import (
 )
 
 EventType = Literal["quota_reset", "quota_increase", "quota_extension"]
-Provider = Literal["openai", "anthropic"]
-Product = Literal["codex", "claude_code"]
+Provider = Literal["openai", "anthropic", "google"]
+Product = Literal["codex", "claude_code", "antigravity"]
 Title = Annotated[str, StringConstraints(max_length=255)]
 
 

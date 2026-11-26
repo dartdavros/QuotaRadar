@@ -17,6 +17,7 @@ class AnalysisEventType(models.TextChoices):
 class AnalysisProduct(models.TextChoices):
     CODEX = "codex", "Codex"
     CLAUDE_CODE = "claude_code", "Claude Code"
+    ANTIGRAVITY = "antigravity", "Antigravity"
 
 
 class Analysis(models.Model):
@@ -43,7 +44,7 @@ class Analysis(models.Model):
     provider = models.CharField(
         "Провайдер",
         max_length=32,
-        choices=[(p.value, p.label) for p in (SourceProvider.OPENAI, SourceProvider.ANTHROPIC)],
+        choices=[(p.value, p.label) for p in (SourceProvider.OPENAI, SourceProvider.ANTHROPIC, SourceProvider.GOOGLE)],
     )
     product = models.CharField(
         "Продукт",

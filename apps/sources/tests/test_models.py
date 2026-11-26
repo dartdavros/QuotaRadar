@@ -17,6 +17,8 @@ class SourceModelTests(TestCase):
             list(Source.objects.filter(subscriptions__feed="quota").values_list("provider", "username", "enabled")),
             [
                 (SourceProvider.ANTHROPIC, "ClaudeDevs", True),
+                (SourceProvider.GOOGLE, "_mohansolo", True),
+                (SourceProvider.GOOGLE, "antigravity", True),
                 (SourceProvider.OPENAI, "OpenAIDevs", True),
                 (SourceProvider.OPENAI, "sama", False),
                 (SourceProvider.OPENAI, "thsottiaux", False),

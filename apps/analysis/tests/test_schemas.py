@@ -33,6 +33,24 @@ class AnalysisPayloadTests(SimpleTestCase):
         self.assertIsNone(payload.title_ru)
         self.assertIsNone(payload.message_ru)
 
+    def test_google_antigravity_payload_validates(self) -> None:
+        payload = AnalysisPayload.model_validate(
+            {
+                "is_relevant": True,
+                "event_type": "quota_reset",
+                "provider": "google",
+                "product": "antigravity",
+                "title_ru": "🟢[ANTIGRAVITY] Сброшены квоты",
+                "message_ru": (
+                    "Google сбросила квоты моделей в Antigravity для всех пользователей."
+                ),
+            }
+        )
+
+        self.assertTrue(payload.is_relevant)
+        self.assertEqual(payload.provider, "google")
+        self.assertEqual(payload.product, "antigravity")
+
     def test_json_schema_limits_title_length(self) -> None:
         schema = AnalysisPayload.model_json_schema()
         title_schema = schema["properties"]["title_ru"]

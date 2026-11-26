@@ -27,6 +27,7 @@ def expected_product(provider: str) -> str:
     mapping = {
         SourceProvider.OPENAI: AnalysisProduct.CODEX,
         SourceProvider.ANTHROPIC: AnalysisProduct.CLAUDE_CODE,
+        SourceProvider.GOOGLE: AnalysisProduct.ANTIGRAVITY,
     }
     try:
         return mapping[provider]

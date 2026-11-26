@@ -33,6 +33,8 @@ class SourceResolutionTests(TestCase):
             "claudedevs": "2002",
             "sama": "3003",
             "thsottiaux": "4004",
+            "_mohansolo": "5005",
+            "antigravity": "6006",
         }
 
         result = resolve_source_user_ids(client=client, sources=sources)
@@ -42,6 +44,8 @@ class SourceResolutionTests(TestCase):
         self.assertEqual(Source.objects.get(username="ClaudeDevs").x_user_id, "2002")
         self.assertEqual(Source.objects.get(username="sama").x_user_id, "3003")
         self.assertEqual(Source.objects.get(username="thsottiaux").x_user_id, "4004")
+        self.assertEqual(Source.objects.get(username="_mohansolo").x_user_id, "5005")
+        self.assertEqual(Source.objects.get(username="antigravity").x_user_id, "6006")
 
 
 class SourceIngestionTests(TestCase):

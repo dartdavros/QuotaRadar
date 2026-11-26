@@ -68,8 +68,8 @@ class PollSourcesTaskTests(TestCase):
 
         result = poll_sources.run()
 
-        self.assertEqual(result["queued"], 2)
-        self.assertEqual(delay.call_count, 2)
+        self.assertEqual(result["queued"], 4)
+        self.assertEqual(delay.call_count, 4)
         client_class.assert_called_once_with()
 
 

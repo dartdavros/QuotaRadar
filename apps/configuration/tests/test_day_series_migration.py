@@ -21,8 +21,9 @@ class DaySeriesMigrationTests(TestCase):
     def setUp(self):
         self.cfg = SystemConfiguration.load()
         self.previous = PromptTemplate.objects.get(code="quota_event_classifier", version=4)
-        # The suite runs on a migrated database: move the shipped v5 aside and start from v4.
-        PromptTemplate.objects.filter(pk=self.cfg.active_prompt_id).update(version=50)
+        # The suite runs on a migrated database: move the shipped v5/v6 aside and start from v4.
+        PromptTemplate.objects.filter(code="quota_event_classifier", version=5).update(version=50)
+        PromptTemplate.objects.filter(pk=self.cfg.active_prompt_id).update(version=60)
         SystemConfiguration.objects.filter(pk=self.cfg.pk).update(active_prompt_id=self.previous.pk)
 
     def select_v4_with(self, system_prompt):

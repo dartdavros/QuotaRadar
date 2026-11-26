@@ -9,6 +9,7 @@ from apps.analysis.quality import (
 )
 from apps.analysis.schemas import AnalysisPayload
 from apps.analysis.tests.helpers import make_source_post
+from apps.sources.models import SourceProvider
 
 
 class AnalysisQualityTests(TestCase):
@@ -32,6 +33,24 @@ class AnalysisQualityTests(TestCase):
 
         with self.assertRaisesRegex(AnalysisQualityError, "does not match"):
             validate_payload_for_post(payload=payload, source_post=self.post)
+
+    def test_google_source_expects_antigravity_product(self) -> None:
+        post = make_source_post(provider=SourceProvider.GOOGLE, external_id="9002")
+        payload = self.payload(
+            provider="google",
+            product="antigravity",
+            title_ru="🟢[ANTIGRAVITY] Сброшены квоты",
+            message_ru="Google сбросила квоты моделей в Antigravity для всех пользователей.",
+        )
+
+        validate_payload_for_post(payload=payload, source_post=post)
+
+    def test_google_payload_rejects_wrong_product(self) -> None:
+        post = make_source_post(provider=SourceProvider.GOOGLE, external_id="9003")
+        payload = self.payload(provider="google", product="codex")
+
+        with self.assertRaisesRegex(AnalysisQualityError, "does not match"):
+            validate_payload_for_post(payload=payload, source_post=post)
 
     def test_relevant_copy_must_be_russian(self) -> None:
         payload = self.payload(title_ru="Codex limits increased")
