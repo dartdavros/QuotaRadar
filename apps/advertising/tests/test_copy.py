@@ -54,12 +54,12 @@ class CampaignPolicyTests(AdvertisingTestCase):
             target = DeliveryTarget.objects.create(target_type=kind, telegram_chat_id=chat_id, feed=feed)
             with self.subTest(feed=feed), self.assertRaises(ValidationError):
                 Campaign.objects.create(target=target, message="Курс", link_label="Программа",
-                                        url="https://example.com", total_posts=1)
+                                        url="https://example.com", total_posts=1, price_per_post=1200)
 
     def test_only_one_active_campaign_per_channel(self):
         with self.assertRaises(ValidationError):
             Campaign.objects.create(target=self.target, message="Другая кампания", link_label="Сайт",
-                                    url="https://example.com", total_posts=1, enabled=True)
+                                    url="https://example.com", total_posts=1, price_per_post=1200, enabled=True)
 
     def test_zero_posts_rejected(self):
         self.campaign.total_posts = 0

@@ -22,12 +22,14 @@ HELD_STATUSES = (PlacementStatus.RESERVED, PlacementStatus.SENDING, PlacementSta
 
 class Campaign(models.Model):
     target = models.ForeignKey("telegram.DeliveryTarget", verbose_name="Канал", on_delete=models.PROTECT)
+    contact = models.TextField("Контакт", blank=True)
     body = models.TextField("Текст рекомендации", blank=True)
     emoji_fallbacks = models.JSONField(default=dict, blank=True, editable=False)
     message = models.TextField("Текст рекламы", blank=True)
     link_label = models.CharField("Текст ссылки", max_length=200, blank=True)
     url = models.URLField("URL", max_length=2000, blank=True)
     total_posts = models.PositiveIntegerField("Количество постов", validators=[MinValueValidator(1)])
+    price_per_post = models.PositiveIntegerField("Стоимость 1 публикации, ₽")
     enabled = models.BooleanField("Активна", default=False)
     created_at = models.DateTimeField("Создана", auto_now_add=True)
 
@@ -92,6 +94,7 @@ class Campaign(models.Model):
 
 class Placement(models.Model):
     campaign = models.ForeignKey(Campaign, verbose_name="Кампания", on_delete=models.PROTECT, related_name="placements")
+    cost = models.PositiveIntegerField("Стоимость размещения, ₽", editable=False)
     delivery = models.OneToOneField("telegram.Delivery", verbose_name="Доставка", on_delete=models.PROTECT, related_name="advertising")
     status = models.CharField("Статус", max_length=16, choices=PlacementStatus.choices, default=PlacementStatus.RESERVED)
     created_at = models.DateTimeField("Зарезервировано", auto_now_add=True)

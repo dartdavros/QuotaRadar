@@ -8,6 +8,18 @@ from .base import AdvertisingTestCase
 
 
 class ReservationTests(AdvertisingTestCase):
+    def test_retry_keeps_original_cost_and_next_placement_uses_new_price(self):
+        prepare_delivery(self.delivery, "Первый")
+        mark_failed(self.delivery.pk, "Отклонено Telegram")
+        self.campaign.price_per_post = 0
+        self.campaign.save()
+        prepare_delivery(self.delivery, "Повтор")
+        second = self.make_delivery("ads-free")
+        prepare_delivery(second, "Второй")
+        mark_sent(self.delivery.pk, "101")
+        self.assertEqual(Placement.objects.get(delivery=self.delivery).cost, 1200)
+        self.assertEqual(Placement.objects.get(delivery=second).cost, 0)
+
     def test_rich_body_is_frozen_with_two_links_and_custom_emoji(self):
         self.campaign.body = ("🤖[5397681122542893003] [**Купить Claude**](https://example.com/claude)\n"
                               "🤖[5208665212483310136] [**Купить ChatGPT**](https://example.com/chatgpt)")

@@ -19,7 +19,7 @@ class CampaignConcurrencyTests(TransactionTestCase):
     def test_two_workers_cannot_reserve_the_last_slot_twice(self):
         target = DeliveryTarget.objects.create(target_type=DeliveryTargetType.CHANNEL, telegram_chat_id="@concurrent_ads")
         Campaign.objects.create(target=target, message="Курс", link_label="Программа", url="https://example.com",
-                                total_posts=1, enabled=True)
+                                total_posts=1, price_per_post=1200, enabled=True)
         deliveries = [Delivery.objects.create(target=target, analysis=create_relevant_analysis(
             external_id=f"concurrent-ad-{number}", published_at=timezone.now())) for number in range(2)]
         barrier = Barrier(2)

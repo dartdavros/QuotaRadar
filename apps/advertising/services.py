@@ -31,7 +31,7 @@ def prepare_delivery(delivery, post):
         campaign = Campaign.objects.filter(target=target, enabled=True).first()
         if campaign and campaign.placements.exclude(status=PlacementStatus.RELEASED).count() < campaign.total_posts:
             post, entities = append_advertising(post, campaign, current.analysis.source_post.source_url.strip())
-            Placement.objects.create(campaign=campaign, delivery=current)
+            Placement.objects.create(campaign=campaign, delivery=current, cost=campaign.price_per_post)
     current.rendered_text, current.message_entities = post, entities
     current.save(update_fields=("rendered_text", "message_entities", "updated_at"))
     return post, entities

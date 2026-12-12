@@ -10,7 +10,8 @@ class AdvertisingTestCase(TestCase):
     def setUp(self):
         self.target = DeliveryTarget.objects.create(target_type=DeliveryTargetType.CHANNEL, telegram_chat_id="@quota_ads")
         self.campaign = Campaign.objects.create(target=self.target, message="Курс по AI для разработчиков.",
-                                               link_label="Программа", url="https://example.com/course", total_posts=2, enabled=True)
+                                               link_label="Программа", url="https://example.com/course",
+                                               total_posts=2, price_per_post=1200, enabled=True)
         self.delivery = self.make_delivery("ads-1")
 
     def make_delivery(self, number, target=None):

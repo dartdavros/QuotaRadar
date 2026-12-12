@@ -13,7 +13,7 @@ from .admin_preview import preview_campaign
 class CampaignForm(forms.ModelForm):
     class Meta:
         model = Campaign
-        fields = ("target", "body", "total_posts", "enabled")
+        fields = ("target", "contact", "body", "total_posts", "price_per_post", "enabled")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -32,10 +32,11 @@ class CampaignForm(forms.ModelForm):
 @admin.register(Campaign)
 class CampaignAdmin(admin.ModelAdmin):
     form = CampaignForm
-    list_display = ("campaign_text", "target", "enabled", "total_posts", "sent_posts", "reserved_posts", "remaining_posts", "block_length")
+    list_display = ("campaign_text", "target", "enabled", "total_posts", "price_per_post",
+                    "sent_posts", "reserved_posts", "remaining_posts", "block_length")
     list_filter = ("enabled", "target")
     readonly_fields = ("sent_posts", "reserved_posts", "remaining_posts", "created_at")
-    fields = ("target", "body", "total_posts", "enabled", *readonly_fields)
+    fields = (*CampaignForm.Meta.fields, *readonly_fields)
 
     class Media:
         js = ("advertising/preview.js",)
@@ -76,10 +77,11 @@ class CampaignAdmin(admin.ModelAdmin):
 
 @admin.register(Placement)
 class PlacementAdmin(admin.ModelAdmin):
-    list_display = ("campaign", "delivery", "status", "sent_at")
+    list_display = ("campaign", "delivery", "status", "cost", "sent_at")
     list_filter = ("status", "campaign")
     actions = ("confirm_sent", "confirm_absent")
-    fields = ("campaign", "delivery", "status", "created_at", "sent_at", "frozen_text", "message_id", "telegram_message_id", "resolution_note")
+    fields = ("campaign", "delivery", "status", "cost", "created_at", "sent_at", "frozen_text",
+              "message_id", "telegram_message_id", "resolution_note")
 
     def get_readonly_fields(self, request, obj=None):
         editable = obj and obj.status == PlacementStatus.UNCERTAIN
