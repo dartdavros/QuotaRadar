@@ -150,6 +150,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = REDIS_URL
+CELERY_IMPORTS = ["apps.monitoring.dashboard.tasks"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
@@ -174,6 +175,7 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {"visibility_timeout": 3600}
 QUOTARADAR_ANALYSIS_STALE_SECONDS = 1800
 QUOTARADAR_DELIVERY_STALE_SECONDS = 1200
 QUOTARADAR_RECOVERY_INTERVAL_SECONDS = 300
+QUOTARADAR_X_BALANCE_REFRESH_SECONDS = 300
 
 CELERY_BEAT_MAX_LOOP_INTERVAL = 5.0
 CELERY_BEAT_SCHEDULE: dict[str, object] = {
@@ -187,6 +189,10 @@ CELERY_BEAT_SCHEDULE: dict[str, object] = {
     "recover-orphaned-work": {
         "task": "monitoring.recover_orphaned_work",
         "schedule": float(QUOTARADAR_RECOVERY_INTERVAL_SECONDS),
+    },
+    "refresh-x-balance": {
+        "task": "monitoring.refresh_x_balance",
+        "schedule": float(QUOTARADAR_X_BALANCE_REFRESH_SECONDS),
     },
 }
 

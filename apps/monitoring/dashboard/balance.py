@@ -9,15 +9,19 @@ from apps.monitoring.x_api import XApiClient, XApiError
 
 logger = logging.getLogger(__name__)
 _CACHE_KEY = "monitoring:x-credit-balance:v1"
-_SUCCESS_TTL_SECONDS = 300
+_SUCCESS_TTL_SECONDS = 600
 _FAILURE_TTL_SECONDS = 60
 UNAVAILABLE = "Недоступен"
 
 
 def load_x_balance() -> str:
+    """Return the cached balance without making an external request."""
     cached = cache.get(_CACHE_KEY)
-    if cached is not None:
-        return cached
+    return cached if cached is not None else UNAVAILABLE
+
+
+def refresh_x_balance() -> str:
+    """Fetch the current X balance and store it for the status strip."""
     try:
         with XApiClient(timeout_seconds=5) as client:
             amount = client.get_credit_balance()

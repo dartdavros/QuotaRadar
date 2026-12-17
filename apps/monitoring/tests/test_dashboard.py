@@ -3,6 +3,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase
 from django.utils import timezone
 
@@ -118,9 +119,12 @@ class HealthPanelTests(TestCase):
         self.assertNotEqual(dashboard.level, ERROR)
 
     def test_admin_index_renders_the_panel(self, _ping):
+        cache.clear()
         user = get_user_model().objects.create_superuser("owner", "owner@example.com", "pass-for-tests-only")
         force_login_verified(self.client, user)
-        response = self.client.get("/admin/")
+        with patch("apps.monitoring.dashboard.balance.XApiClient") as client_class:
+            response = self.client.get("/admin/")
+        client_class.assert_not_called()
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'id="health-panel"')
         self.assertContains(response, "ВСЁ РАБОТАЕТ")

@@ -5,6 +5,7 @@ from unittest.mock import Mock, patch
 from django.test import TestCase
 
 from apps.configuration.models import SystemConfiguration
+from apps.monitoring.dashboard.tasks import refresh_x_balance as refresh_x_balance_task
 from apps.monitoring.models import (
     MonitoringComponent,
     MonitoringEvent,
@@ -32,6 +33,14 @@ class HealthcheckTaskTests(TestCase):
             healthcheck.run(),
             {"status": "ok", "service": "worker"},
         )
+
+
+class RefreshXBalanceTaskTests(TestCase):
+    @patch("apps.monitoring.dashboard.tasks.refresh_balance", return_value="$6.38")
+    def test_task_refreshes_the_cached_balance(self, refresh: Mock) -> None:
+        self.assertEqual(refresh_x_balance_task.name, "monitoring.refresh_x_balance")
+        self.assertEqual(refresh_x_balance_task.run(), {"balance": "$6.38"})
+        refresh.assert_called_once_with()
 
 
 class PollSourcesTaskTests(TestCase):
