@@ -10,6 +10,7 @@ These cover the guarantees the OTP integration must keep:
 
 from __future__ import annotations
 
+import base64
 import os
 from pathlib import Path
 from unittest.mock import patch
@@ -17,6 +18,8 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from django_otp.oath import totp
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from tests._otp import force_login_verified
 
@@ -68,6 +71,85 @@ class TwoFactorLoginFlowTests(TestCase):
         response = self.client.get(reverse("two_factor:setup"))
 
         self.assertEqual(response.status_code, 200)
+
+
+WORKERS = {"celery@web": "pong", "news-default@web": "pong", "news-urgent@web": "pong"}
+
+
+@patch("apps.monitoring.dashboard.workers.ping_workers", return_value=WORKERS)
+class TwoFactorTokenFlowTests(TestCase):
+    """The real TOTP wizard must verify the session and grant admin access."""
+
+    def setUp(self) -> None:
+        self.user = get_user_model().objects.create_superuser(
+            username="two-factor-flow-root",
+            email="two-factor-flow-root@example.test",
+            password="test-password",
+        )
+
+    def password_login(self):
+        return self.client.post(
+            f"{reverse('two_factor:login')}?next=/admin/",
+            {
+                "auth-username": self.user.username,
+                "auth-password": "test-password",
+                "login_view-current_step": "auth",
+            },
+        )
+
+    def test_totp_setup_confirmation_grants_admin_access(self, _ping) -> None:
+        response = self.password_login()
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["location"], reverse("two_factor:setup"))
+
+        response = self.client.get(reverse("two_factor:setup"))
+        self.assertEqual(response.status_code, 200)
+        response = self.client.post(
+            reverse("two_factor:setup"),
+            {"setup_view-current_step": "welcome"},
+        )
+        self.assertEqual(response.status_code, 200)
+        secret = self.client.session["django_two_factor-qr_secret_key"]
+        token = totp(base64.b32decode(secret))
+
+        response = self.client.post(
+            reverse("two_factor:setup"),
+            {
+                "setup_view-current_step": "generator",
+                "generator-token": token,
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["location"], reverse("two_factor:setup_complete"))
+
+        response = self.client.get(reverse("two_factor:setup_complete"))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["location"], "/admin/")
+
+        response = self.client.get(reverse("admin:index"))
+        self.assertEqual(response.status_code, 200)
+        device = TOTPDevice.objects.get(user=self.user)
+        self.assertEqual(device.name, "default")
+        self.assertTrue(device.confirmed)
+
+    def test_password_login_with_totp_device_requires_token(self, _ping) -> None:
+        device = TOTPDevice.objects.create(user=self.user, name="default", confirmed=True)
+
+        response = self.password_login()
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="token-otp_token"')
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 302)
+
+        response = self.client.post(
+            f"{reverse('two_factor:login')}?next=/admin/",
+            {
+                "login_view-current_step": "token",
+                "token-otp_token": totp(device.bin_key),
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["location"], "/admin/")
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
 
 
 class TemporaryOtpDisableTests(TestCase):
