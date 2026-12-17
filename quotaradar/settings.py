@@ -114,6 +114,12 @@ except DatabaseUrlError as exc:
     raise ImproperlyConfigured(str(exc)) from exc
 
 REDIS_URL = required_environment("REDIS_URL")
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+    }
+}
 QUOTARADAR_MASTER_KEY_FILE = Path(required_environment("QUOTARADAR_MASTER_KEY_FILE"))
 
 AUTH_PASSWORD_VALIDATORS = [

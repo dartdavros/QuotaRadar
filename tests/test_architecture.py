@@ -235,3 +235,19 @@ class TwoFactorGuardTests(SimpleTestCase):
         self.assertIn("admin/base_site.html", source)
         self.assertNotIn("cdnjs.cloudflare.com", source)
         self.assertNotIn("Provide a template named", source)
+
+
+class SharedCacheGuardTests(SimpleTestCase):
+    """The X balance is written by a worker and read by web, so the cache must be shared."""
+
+    def test_default_cache_uses_redis(self) -> None:
+        from quotaradar import settings as base_settings
+
+        self.assertEqual(
+            base_settings.CACHES["default"]["BACKEND"],
+            "django.core.cache.backends.redis.RedisCache",
+        )
+        self.assertEqual(
+            base_settings.CACHES["default"]["LOCATION"],
+            base_settings.REDIS_URL,
+        )
