@@ -2,6 +2,8 @@
 
 import logging
 
+from django.conf import settings
+from django.contrib.admin import AdminSite
 from two_factor.admin import AdminSiteOTPRequired
 
 logger = logging.getLogger(__name__)
@@ -15,12 +17,26 @@ class QuotaRadarAdminSite(AdminSiteOTPRequired):
     admin autodiscovery populates this same instance, so the existing
     ``@admin.register(Model)`` calls keep working unchanged.
 
+    While ``QUOTARADAR_OTP_ENABLED`` is false, verification is skipped and the
+    stock admin login is used; the two-factor device and backup tokens stay
+    untouched and take effect again once the flag is restored.
+
     The index page carries the health panel (``apps.monitoring.dashboard``):
     every subsystem is checked on each load so the operator sees what is
     broken, and where, without opening a single changelist.
     """
 
     site_header = "Quota Radar"
+
+    def has_permission(self, request):
+        if not settings.QUOTARADAR_OTP_ENABLED:
+            return AdminSite.has_permission(self, request)
+        return super().has_permission(request)
+
+    def login(self, request, extra_context=None):
+        if not settings.QUOTARADAR_OTP_ENABLED:
+            return AdminSite.login(self, request, extra_context)
+        return super().login(request, extra_context)
 
     def index(self, request, extra_context=None):
         # Imported here: this module is resolved while the app registry is still loading.

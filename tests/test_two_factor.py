@@ -10,10 +10,12 @@ These cover the guarantees the OTP integration must keep:
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from tests._otp import force_login_verified
@@ -66,6 +68,78 @@ class TwoFactorLoginFlowTests(TestCase):
         response = self.client.get(reverse("two_factor:setup"))
 
         self.assertEqual(response.status_code, 200)
+
+
+class TemporaryOtpDisableTests(TestCase):
+    """QUOTARADAR_OTP_ENABLED=false restores password-only admin login."""
+
+    def setUp(self) -> None:
+        self.user = get_user_model().objects.create_superuser(
+            username="otp-disabled-root",
+            email="otp-disabled-root@example.test",
+            password="test-password",
+        )
+
+    @override_settings(QUOTARADAR_OTP_ENABLED=False)
+    def test_admin_login_shows_password_form_without_otp_redirect(self) -> None:
+        response = self.client.get(reverse("admin:login"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="username"')
+        self.assertContains(response, 'name="password"')
+
+    @override_settings(QUOTARADAR_OTP_ENABLED=False)
+    def test_password_login_reaches_admin_when_otp_disabled(self) -> None:
+        response = self.client.post(
+            reverse("admin:login"),
+            {"username": self.user.username, "password": "test-password"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["location"], "/admin/")
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+
+    @override_settings(QUOTARADAR_OTP_ENABLED=False)
+    def test_staff_requirement_is_kept_when_otp_disabled(self) -> None:
+        user = get_user_model().objects.create_user(
+            username="otp-disabled-plain-user",
+            password="test-password",
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("admin:index"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/admin/login/", response["location"])
+
+
+class OtpEnvironmentFlagTests(SimpleTestCase):
+    """Only an explicit false disables mandatory OTP."""
+
+    def test_otp_is_enabled_when_flag_is_unset(self) -> None:
+        from quotaradar.settings import otp_enabled_from_environment
+
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("QUOTARADAR_OTP_ENABLED", None)
+            self.assertTrue(otp_enabled_from_environment())
+
+    def test_otp_is_disabled_by_explicit_false(self) -> None:
+        from quotaradar.settings import otp_enabled_from_environment
+
+        for value in ("false", "FALSE", " false "):
+            with self.subTest(value=value), patch.dict(
+                os.environ, {"QUOTARADAR_OTP_ENABLED": value}
+            ):
+                self.assertFalse(otp_enabled_from_environment())
+
+    def test_other_flag_values_keep_otp_enabled(self) -> None:
+        from quotaradar.settings import otp_enabled_from_environment
+
+        for value in ("true", "1", "yes", ""):
+            with self.subTest(value=value), patch.dict(
+                os.environ, {"QUOTARADAR_OTP_ENABLED": value}
+            ):
+                self.assertTrue(otp_enabled_from_environment())
 
 
 class TwoFactorLoginTemplateTests(TestCase):

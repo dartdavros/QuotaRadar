@@ -182,6 +182,11 @@ administrator username and password you will be prompted to set up a TOTP device
 Subsequent logins ask for the username, the password, and a fresh one-time code.
 Backup tokens can be regenerated from the two-factor profile page after login.
 
+To temporarily disable mandatory OTP, set `QUOTARADAR_OTP_ENABLED=false` in `.env`,
+recreate the `web` service, and use the standard admin login form. Set the variable
+back to `true` and recreate `web` again as soon as the work is done. The TOTP device
+and backup tokens are kept unchanged, so they work again after re-enabling.
+
 ### 5. Configure runtime settings
 
 In Django Admin, open the QuotaRadar system configuration and set:

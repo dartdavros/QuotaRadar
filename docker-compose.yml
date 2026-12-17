@@ -26,6 +26,7 @@ x-application: &application
     QUOTARADAR_MASTER_KEY_FILE: /run/secrets/quota_radar_master_key
     QUOTARADAR_NEWS_MEDIA_ROOT: ${QUOTARADAR_NEWS_MEDIA_ROOT:-}
     QUOTARADAR_NEWS_INITIAL_FILL_ALLOWED: ${QUOTARADAR_NEWS_INITIAL_FILL_ALLOWED:-false}
+    QUOTARADAR_OTP_ENABLED: ${QUOTARADAR_OTP_ENABLED:-true}
   secrets:
     - source: quota_radar_master_key
       target: quota_radar_master_key

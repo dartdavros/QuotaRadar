@@ -31,6 +31,14 @@ def comma_separated_environment(name: str) -> list[str]:
     return result
 
 
+def otp_enabled_from_environment() -> bool:
+    """Return whether mandatory OTP is enabled; only an explicit ``false`` disables it."""
+    value = os.environ.get("QUOTARADAR_OTP_ENABLED")
+    if value is None:
+        return True
+    return value.strip().lower() != "false"
+
+
 SECRET_KEY = required_environment("DJANGO_SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = comma_separated_environment("DJANGO_ALLOWED_HOSTS")
@@ -38,9 +46,13 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
-LOGIN_URL = "two_factor:login"
+QUOTARADAR_OTP_ENABLED = otp_enabled_from_environment()
+LOGIN_URL = "two_factor:login" if QUOTARADAR_OTP_ENABLED else "admin:login"
 LOGIN_REDIRECT_URL = "/admin/"
 OTP_TOTP_ISSUER = "QuotaRadar"
+# QuotaRadarAdminSite already routes login through two_factor; the global
+# AdminSite.login patch would keep redirecting even when OTP is disabled.
+TWO_FACTOR_PATCH_ADMIN = False
 
 INSTALLED_APPS = [
     "quotaradar.apps.QuotaRadarAdminConfig",
